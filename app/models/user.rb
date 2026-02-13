@@ -10,6 +10,7 @@ class User < ApplicationRecord
   has_many :messages, dependent: :destroy
   has_many :participations
   has_many :conversations, through: :participations
+  has_many :notifications, dependent: :destroy
 
   def self.from_omniauth(auth)
   # Πρώτα ψάχνουμε αν υπάρχει χρήστης με αυτό το email

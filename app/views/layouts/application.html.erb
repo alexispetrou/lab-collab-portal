@@ -51,31 +51,46 @@
           </div>
 
           <%# Navigation Links %>
-          <div style="display: flex; align-items: center; gap: 24px;">
-            <%= link_to "🏠 Αρχική", root_path,
-                style: "color: #4b5563; text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 6px; transition: all 0.2s;",
-                onmouseover: "this.style.color='#111827'; this.style.backgroundColor='#f3f4f6';",
-                onmouseout: "this.style.color='#4b5563'; this.style.backgroundColor='transparent';" %>
-           
-            <%= link_to "👤 Προφίλ", edit_user_registration_path,
-                style: "color: #4b5563; text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 6px; transition: all 0.2s;",
-                onmouseover: "this.style.color='#111827'; this.style.backgroundColor='#f3f4f6';",
-                onmouseout: "this.style.color='#4b5563'; this.style.backgroundColor='transparent';" %>
-
-            <div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f8fafc; border-radius: 6px;">
-              <div style="width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></div>
-              <span style="font-size: 13px; font-weight: 500; color: #374151;">
-                <%= current_user.name.presence || current_user.email.split('@').first %>
-              </span>
-            </div>
-
-            <%= button_to destroy_user_session_path, method: :delete,
-                style: "background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s;",
-                onmouseover: "this.style.backgroundColor='#dc2626'; this.style.transform='translateY(-1px)';",
-                onmouseout: "this.style.backgroundColor='#ef4444'; this.style.transform='translateY(0)';" do %>
-              🔓 Αποσύνδεση
-            <% end %>
+<div style="display: flex; align-items: center; gap: 24px;">
+  <%= link_to "🏠 Αρχική", root_path, style: "color: #4b5563; text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 6px;" %>
+  
+  <%# --- ΠΡΟΣΘΗΚΗ DROPDOWN ΕΙΔΟΠΟΙΗΣΕΩΝ --- %>
+  <div style="position: relative; cursor: pointer;" onclick="document.getElementById('notif-dropdown').style.display = (document.getElementById('notif-dropdown').style.display === 'none' ? 'block' : 'none')">
+    <span style="font-size: 18px;">🔔</span>
+    <% unread_count = current_user.notifications.where(read: false).count %>
+    <% if unread_count > 0 %>
+      <span style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; padding: 2px 5px; border-radius: 50%;"><%= unread_count %></span>
+    <% end %>
+    
+    <%# Το Dropdown Μενού %>
+    <div id="notif-dropdown" style="display: none; position: absolute; right: 0; top: 35px; width: 250px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 1001; padding: 8px;">
+      <div style="font-size: 12px; font-weight: 600; padding: 8px; border-bottom: 1px solid #f3f4f6;">Πρόσφατες Ειδοποιήσεις</div>
+      <% if current_user.notifications.any? %>
+        <% current_user.notifications.order(created_at: :desc).limit(5).each do |note| %>
+          <div style="font-size: 12px; padding: 10px; border-bottom: 1px dotted #eee; color: <%= note.read ? '#9ca3af' : '#111827' %>;">
+            <%= note.content %>
           </div>
+        <% end %>
+      <% else %>
+        <div style="font-size: 11px; color: #6b7280; padding: 10px;">Δεν έχετε νέες ειδοποιήσεις.</div>
+      <% end %>
+    </div>
+  </div>
+  <%# --- ΤΕΛΟΣ DROPDOWN --- %>
+
+  <%= link_to "👤 Προφίλ", edit_user_registration_path, style: "color: #4b5563; text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 6px;" %>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f8fafc; border-radius: 6px;">
+    <div style="width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></div>
+    <span style="font-size: 13px; font-weight: 500; color: #374151;">
+      <%= current_user.name.presence || current_user.email.split('@').first %>
+    </span>
+  </div>
+
+  <%= button_to destroy_user_session_path, method: :delete, style: "background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;" do %>
+    🔓 Αποσύνδεση
+  <% end %>
+</div>
         </div>
       </nav>
     <% else %>

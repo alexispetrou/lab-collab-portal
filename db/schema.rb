@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_02_230756) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_13_111650) do
   create_table "conversations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "post_id"
@@ -38,6 +38,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_02_230756) do
     t.integer "user_id", null: false
     t.index ["conversation_id"], name: "index_messages_on_conversation_id"
     t.index ["user_id"], name: "index_messages_on_user_id"
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.string "content"
+    t.datetime "created_at", null: false
+    t.boolean "read"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "participations", force: :cascade do |t|
@@ -81,6 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_02_230756) do
   add_foreign_key "friendships", "users", column: "friend_id"
   add_foreign_key "messages", "conversations"
   add_foreign_key "messages", "users"
+  add_foreign_key "notifications", "users"
   add_foreign_key "participations", "conversations"
   add_foreign_key "participations", "users"
   add_foreign_key "posts", "users"
