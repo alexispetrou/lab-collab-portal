@@ -165,9 +165,18 @@
         </div>
 
         <%# Messages Area %>
-        <div id="messages" style="height: 280px; overflow-y: auto; padding: 16px; background: #fafafa; font-size: 13px; line-height: 1.5;">
-          <% if @conversation %>
-            <%= render partial: 'messages/message', collection: @conversation.messages %>
+        <%# Messages Area - Τώρα είναι Turbo Frame! %>
+        <div style="height: 280px; overflow-y: auto; background: #fafafa; font-size: 13px;">
+          <%= turbo_frame_tag "active_chat_messages" do %>
+            <div id="messages-list" style="padding: 16px;">
+              <% if @conversation %>
+                <%= render partial: 'messages/message', collection: (@conversation&.messages || []) %>
+              <% else %>
+                <p style="text-align: center; color: #9ca3af; margin-top: 100px;">
+                  Επιλέξτε μια συνομιλία για να δείτε το ιστορικό.
+                </p>
+              <% end %>
+            </div>
           <% end %>
         </div>
 
@@ -246,20 +255,33 @@
     </footer>
 
     <script>
-      document.addEventListener('turbo:load', function() {
-        const selector = document.getElementById('chat_target_selector');
-        const form = document.getElementById('chat-form');
+  document.addEventListener('turbo:load', function() {
+    const selector = document.getElementById('chat_target_selector');
+    const frame = document.getElementById('active_chat_messages');
+    const form = document.getElementById('chat-form');
 
-        if (selector && form) {
-          selector.addEventListener('change', function() {
-            const val = this.value;
-            if (val && !val.startsWith('new_')) {
-              // Ενημερώνουμε τη φόρμα να στέλνει στη σωστή συνομιλία
-              form.action = '/conversations/' + val + '/messages';
-            }
-          });
+    if (selector && frame && form) {
+      selector.addEventListener('change', function() {
+        const val = this.value;
+
+        if (val) {
+          if (val.startsWith('user_')) {
+            // Αν είναι νέος χρήστης, καθαρίζουμε το ιστορικό
+            frame.innerHTML = '<div style="padding: 20px; text-align: center; color: #9ca3af;">Ξεκινήστε μια νέα συνομιλία!</div>';
+            // Το action της φόρμας μένει το default /messages
+            form.action = '/messages';
+          } else {
+            // ΕΔΩ ΕΙΝΑΙ ΤΟ ΚΛΕΙΔΙ:
+            // 1. Λέμε στο Turbo Frame να φορτώσει ΑΜΕΣΩΣ τα μηνύματα της συνομιλίας
+            frame.src = '/conversations/' + val;
+            
+            // 2. Ενημερώνουμε τη φόρμα να στέλνει στη σωστή συνομιλία
+            form.action = '/conversations/' + val + '/messages';
+          }
         }
       });
-    </script>
+    }
+  });
+</script>
   </body>
 </html>

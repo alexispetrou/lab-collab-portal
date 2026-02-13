@@ -1,19 +1,17 @@
 class MessagesController < ApplicationController
   before_action :authenticate_user!
 
-  def create
-    target = params[:conversation_id] # π.χ. "1" ή "user_5"
+def create
+    target = params[:conversation_id]
 
     if target.blank?
       return redirect_back fallback_location: root_path, alert: "Παρακαλώ επιλέξτε παραλήπτη."
     end
 
     if target.start_with?("user_")
-      # Αν επιλέξαμε φίλο που δεν έχουμε ξαναμιλήσει (π.χ. "user_5")
       user_id = target.split("_").last
       @conversation = find_or_create_1v1_conversation(current_user.id, user_id)
     else
-      # Αν επιλέξαμε έτοιμη ομάδα ή υπάρχον chat (π.χ. "1")
       @conversation = Conversation.find(target)
     end
 
@@ -22,7 +20,6 @@ class MessagesController < ApplicationController
 
     if @message.save
       # === ΔΗΜΙΟΥΡΓΙΑ NOTIFICATION ===
-      # Βρίσκουμε όλους τους άλλους χρήστες της συνομιλίας εκτός από τον εαυτό μας
       @conversation.users.where.not(id: current_user.id).each do |recipient|
         Notification.create(
           user: recipient,
@@ -30,14 +27,21 @@ class MessagesController < ApplicationController
           read: false
         )
       end
-      # ==============================
 
-      redirect_back fallback_location: root_path, notice: "Το μήνυμα στάλθηκε!"
-    else
-      redirect_back fallback_location: root_path, alert: "Αποτυχία αποστολής μηνύματος."
+      # === ΔΙΟΡΘΩΣΗ ΓΙΑ TURBO ===
+      respond_to do |format|
+  format.turbo_stream do
+    # Αντί για advance_history, στέλνουμε μια εντολή ανανέωσης του frame
+    render turbo_stream: turbo_stream.replace(
+      "active_chat_messages", 
+      partial: "conversations/conversation_content", 
+      locals: { conversation: @conversation, messages: @conversation.messages.order(created_at: :asc) }
+    )
+  end
+  format.html { redirect_to conversation_path(@conversation), notice: "Το μήνυμα στάλθηκε!" }
+end
     end
   end
-
   private
 
   def message_params

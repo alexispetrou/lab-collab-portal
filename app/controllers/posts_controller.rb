@@ -2,7 +2,11 @@ class PostsController < ApplicationController
   # 1. Απαίτηση login για όλες τις ενέργειες
   before_action :authenticate_user! 
   
-  before_action :set_post, only: %i[ show edit update destroy ]
+  before_action :set_post, only: [:show, :edit, :update, :destroy]
+
+  before_action :authorize_user!, only: [:edit, :update, :destroy]
+  
+
 
   def index
     @posts = Post.all
@@ -56,6 +60,12 @@ class PostsController < ApplicationController
   private
     def set_post
       @post = Post.find(params[:id]) # Αν σου βγάλει error το .expect, χρησιμοποίησε [:id]
+    end
+
+    def authorize_user!
+      if @post.user != current_user
+        redirect_to posts_path, alert: "Δεν έχετε δικαίωμα να επεξεργαστείτε αυτό το post!"
+      end
     end
 
     def post_params
