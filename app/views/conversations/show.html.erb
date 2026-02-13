@@ -1,0 +1,12 @@
+<%# Στο pop-up box σου %>
+<% current_user.conversations.each do |conv| %>
+  <%= link_to conversation_path(conv), style: "text-decoration: none; color: black;" do %>
+    <div class="chat-option" style="padding: 10px; border-bottom: 1px solid #eee;">
+      <% if conv.post.present? %>
+        <strong>📢 Ομάδα: <%= conv.post.title %></strong>
+      <% else %>
+        👤 <%= conv.users.where.not(id: current_user.id).first&.name %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

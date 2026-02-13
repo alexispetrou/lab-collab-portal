@@ -1,0 +1,35 @@
+<% if notice.present? %>
+  <div class="fixed top-5 right-5 bg-white border border-gray-200 px-6 py-3 rounded-lg shadow-xl z-50 animate-fade-in-down">
+    <span class="text-sm font-medium text-gray-800">● <%= notice %></span>
+  </div>
+<% end %>
+
+<main class="max-w-2xl mx-auto mt-16 px-6 font-sans antialiased text-gray-900">
+  
+  <header class="flex justify-between items-baseline mb-12 border-b border-gray-100 pb-6">
+    <h1 class="text-4xl font-bold tracking-tight">Posts</h1>
+    <%= link_to "New entry", new_post_path, class: "text-sm text-blue-600 hover:text-blue-800 font-medium no-underline border-b border-blue-200 pb-0.5 hover:border-blue-800 transition-all" %>
+  </header>
+
+  <section id="posts" class="space-y-16">
+    <% @posts.each do |post| %>
+      <article class="group">
+        <div class="mb-4">
+          <%= render post %>
+        </div>
+        
+        <%= link_to post, class: "inline-flex items-center text-xs uppercase tracking-widest text-gray-400 group-hover:text-blue-600 transition-colors font-semibold no-underline" do %>
+          View details 
+          <span class="ml-2 transform group-hover:translate-x-1 transition-transform">→</span>
+        <% end %>
+      </article>
+    <% end %>
+  </section>
+
+  <% if @posts.none? %>
+    <div class="mt-20 text-center italic text-gray-400">
+      The list is currently empty.
+    </div>
+  <% end %>
+
+</main>
