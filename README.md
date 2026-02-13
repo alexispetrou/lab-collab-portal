@@ -1,24 +1,24 @@
-# README
+# Θέμα 1: Διαχείριση Portal Εργαστηριακών Ασκήσεων
+**Μάθημα:** Υπηρεσιοστρεφές Λογισμικό 2025-2026  
+**Διδάσκων:** Ευάγγελος Σακκόπουλος
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+## Περιγραφή Project
+Ένα αλληλεπιδραστικό υπηρεσιοστρεφές λογισμικό για τη διαχείριση και σύνθεση ομάδων εργαστηρίου. Οι χρήστες μπορούν να αναζητούν συνεργάτες με βάση κοινά ενδιαφέροντα και μαθήματα.
 
-Things you may want to cover:
+## Λειτουργίες
+* **Social Feed:** Αποστολή, αναζήτηση και κατηγοριοποίηση posts.
+* **Networking:** Προσθήκη χρηστών ως προσωπικές επαφές.
+* **Authentication:** * Τοπικό σύστημα (Basic Authentication).
+    * 3rd party login (Google/Facebook OAuth) μέσω της βιβλιοθήκης **Devise**.
+* **Messaging:** Σύστημα άμεσων μηνυμάτων (Pop-up) για προσωπικές ή ομαδικές συνομιλίες.
+* **Notifications:** Άμεση ενημέρωση χρηστών για νέα μηνύματα/αιτήματα.
 
-* Ruby version
+## Τεχνολογίες
+* **Backend:** Ruby on Rails
+* **Database:** SQLite3 / PostgreSQL
+* **Frontend:** Hotwire / Turbo (για τα notifications και τα pop-up μηνύματα)
 
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+## Οδηγίες Εγκατάστασης
+1. `bundle install`
+2. `rails db:migrate`
+3. `rails server`
